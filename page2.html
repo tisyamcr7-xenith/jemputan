@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jemputan Digital - Farzana</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Fredoka+One&family=Short+Stack&family=Dancing+Script:wght@600&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        :root {
+            --bg-color: #fff0f3;
+            --primary: #7b2cbf;
+            --accent: #ff85a1;
+            --gold: #d4af37;
+            --envelope-color: #ffcad4;
+            --envelope-dark: #f4abb7;
+            --love-letter: #ff8fab;
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            width: 100%; height: 100%;
+            background-color: var(--bg-color);
+            font-family: 'Cinzel', serif;
+            overflow-x: hidden;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+        }
+
+        .main-wrapper {
+            max-width: 600px;
+            margin: 0 auto;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        .sparkle-container {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 1;
+        }
+
+        .sparkle {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.5;
+            animation: twinkle 4s infinite ease-in-out;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { transform: scale(1); opacity: 0.3; }
+            50% { transform: scale(1.5); opacity: 0.8; }
+        }
+
+        /* Sampul Surat Utama (Atas) */
+        .envelope-container {
+            perspective: 1000px;
+            margin-top: 50px;
+            z-index: 100;
+        }
+
+        .envelope-wrapper {
+            position: relative;
+            width: 280px;
+            height: 180px;
+            background: var(--envelope-dark);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+            transform-style: preserve-3d;
+            cursor: pointer;
+            transition: transform 0.5s ease;
+        }
+
+        .flap {
+            position: absolute;
+            top: 0; left: 0; width: 0; height: 0;
+            border-top: 100px solid var(--envelope-color);
+            border-left: 140px solid transparent;
+            border-right: 140px solid transparent;
+            transform-origin: top;
+            transition: transform 0.6s ease-in-out;
+            z-index: 5;
+        }
+
+        .envelope-front {
+            position: absolute;
+            bottom: 0; left: 0; width: 0; height: 0;
+            border-bottom: 90px solid var(--envelope-color);
+            border-left: 140px solid var(--envelope-color);
+            border-right: 140px solid var(--envelope-color);
+            border-top: 90px solid transparent;
+            z-index: 4;
+        }
+
+        .wax-seal {
+            position: absolute;
+            top: 100px; left: 50%;
+            width: 50px; height: 50px;
+            background: #ff85a1;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.4s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            font-size: 1.3rem;
+        }
+
+        /* Pop-out Gambar (Nisbah 4:3) */
+        .card-container {
+            position: absolute;
+            top: 10px; left: 10px;
+            width: 260px; height: 160px;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .invitation-card {
+            position: absolute;
+            width: 150px; 
+            height: 200px;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            opacity: 0;
+            transform: translateY(0) scale(0.1);
+            transition: all 1s cubic-bezier(0.19, 1, 0.22, 1);
+            border: 4px solid white;
+            left: 55px;
+            top: -20px;
+        }
+
+        .invitation-card img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+        }
+
+        .cute-element {
+            position: absolute;
+            font-family: 'Short Stack', cursive;
+            background: white;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            color: #ff5c8a;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            opacity: 0;
+            z-index: 10;
+            transition: all 1.2s ease-out;
+            pointer-events: none;
+            white-space: nowrap;
+            left: 100px;
+            top: 50px;
+        }
+
+        .open .flap { transform: rotateX(180deg); z-index: 1; }
+        .open .wax-seal { opacity: 0; transform: translate(-50%, -150%) scale(0); }
+
+        .hint {
+            margin-top: 30px;
+            color: var(--primary);
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        /* Scrollable Sections */
+        .scroll-section {
+            width: 100%;
+            padding: 20px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 20;
+        }
+
+        .extra-spacer {
+            height: 400px; /* Ruangan kosong yang panjang */
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            align-items: center;
+        }
+
+        .scroll-item {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 1s ease-out;
+            text-align: center;
+            width: 100%;
+            margin-bottom: 120px;
+        }
+
+        .scroll-item.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .quote-card {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(5px);
+            padding: 25px;
+            border-radius: 20px;
+            border: 2px dashed var(--accent);
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.4rem;
+            color: #ff5c8a;
+            max-width: 85%;
+            box-shadow: 0 10px 20px rgba(255, 133, 161, 0.1);
+        }
+
+        .floating-emoji {
+            font-size: 3.5rem;
+            filter: drop-shadow(0 5px 10px rgba(0,0,0,0.1));
+            animation: float 3s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(10deg); }
+        }
+
+        /* Sampul Surat Kedua (Bawah) */
+        .bottom-envelope-section {
+            margin-top: 50px;
+            margin-bottom: 100px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        .mini-envelope {
+            width: 200px;
+            height: 130px;
+            background: var(--love-letter);
+            position: relative;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: transform 0.3s;
+            box-shadow: 0 10px 25px rgba(255, 143, 171, 0.3);
+            z-index: 30;
+        }
+        
+        .mini-envelope:hover { transform: scale(1.05); }
+
+        .mini-flap {
+            position: absolute;
+            top: 0; left: 0;
+            border-top: 70px solid #ffb3c6;
+            border-left: 100px solid transparent;
+            border-right: 100px solid transparent;
+            transform-origin: top;
+            transition: transform 0.5s;
+            z-index: 32;
+        }
+
+        .mini-envelope.open .mini-flap { transform: rotateX(180deg); }
+
+        .content-reveal {
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            width: 90%;
+            max-width: 500px;
+            background: white;
+            padding: 15px;
+            border-radius: 15px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            z-index: 200;
+            transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .content-reveal.show {
+            transform: translate(-50%, -50%) scale(1);
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .content-reveal img {
+            width: 100%;
+            aspect-ratio: 16/9;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 150;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .overlay.show { opacity: 1; pointer-events: auto; }
+
+        .close-btn {
+            position: absolute;
+            top: -15px; right: -15px;
+            background: #ff5c8a;
+            color: white;
+            width: 35px; height: 35px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .footer-spacer {
+            height: 50px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="sparkle-container" id="sparkle-box"></div>
+
+<div class="main-wrapper">
+    <!-- Bahagian Atas: Sampul Utama -->
+    <div class="flex flex-col items-center pt-[60px] w-full min-h-[500px]">
+        <div class="text-center mb-8">
+            <h1 class="text-4xl md:text-5xl" style="font-family: 'Fredoka One'; color: #ff5c8a;">Farzana</h1>
+            <p class="text-[#d4af37] text-sm tracking-[0.4em] font-bold mt-2">JEMPUTAN DIGITAL</p>
+        </div>
+
+        <div class="envelope-container">
+            <div class="envelope-wrapper" id="envelope">
+                <div class="flap"></div>
+                <div class="wax-seal">🌹</div>
+                <div class="card-container" id="items-holder"></div>
+                <div class="envelope-front"></div>
+            </div>
+        </div>
+
+        <div class="hint" id="hint-text">TEKAN SAMPUL</div>
+    </div>
+
+    <!-- Ruangan Kosong Panjang dengan Elemen Comel -->
+    <div class="extra-spacer">
+        <div class="scroll-item text-4xl opacity-50">✨</div>
+        <div class="scroll-item text-4xl opacity-50">☁️</div>
+        <div class="scroll-item text-4xl opacity-50">🌸</div>
+    </div>
+
+    <!-- Bahagian Skrol -->
+    <div class="scroll-section">
+        <div class="scroll-item floating-emoji">🧸</div>
+        
+        <div class="scroll-item flex justify-center">
+            <div class="quote-card">
+                "Maybe we can make this one of those “we should do this again” kind of moments 😉"
+            </div>
+        </div>
+
+        <div class="scroll-item floating-emoji" style="animation-delay: 0.5s;">🍰✨</div>
+
+        <div class="scroll-item flex justify-center">
+            <div class="quote-card" style="border-style: solid; border-color: #ffcad4;">
+                "The best conversations happen over a meal."
+            </div>
+        </div>
+
+        <div class="scroll-item floating-emoji" style="animation-delay: 0.2s;">🎀</div>
+
+        <div class="scroll-item flex justify-center">
+            <div class="quote-card">
+                "You + me + a little time away."
+            </div>
+        </div>
+
+        <!-- Sampul Surat Kedua di Paling Bawah -->
+        <div class="scroll-item bottom-envelope-section">
+            <p class="mb-6 text-pink-500 font-bold italic">Ada sesuatu untuk anda...</p>
+            <div class="mini-envelope" id="mini-envelope">
+                <div class="mini-flap"></div>
+                <div class="absolute inset-0 flex items-center justify-center text-white text-3xl">💌</div>
+            </div>
+            <p class="mt-4 text-xs text-gray-400">Tekan untuk buka</p>
+        </div>
+
+        <div class="scroll-item text-center">
+            <p class="text-2xl font-bold" style="font-family: 'Fredoka One'; color: #ff85a1;">Jumpa anda di sana!</p>
+            <p class="text-[#d4af37] text-xs mt-4 italic">🌹 Ikhlas daripada Farzana 🌹</p>
+        </div>
+    </div>
+
+    <div class="footer-spacer"></div>
+</div>
+
+<!-- Modal Pop-up untuk gambar akhir -->
+<div class="overlay" id="overlay"></div>
+<div class="content-reveal" id="content-reveal">
+    <div class="close-btn" id="close-reveal">X</div>
+    <div class="relative">
+        <img src="https://lh3.googleusercontent.com/d/1tFqOFLB0TSQ-Jf8kiwo66IOWj0JJ1xPC" alt="Isi Jemputan">
+        <div class="absolute -top-4 -left-4 text-3xl animate-bounce">✨</div>
+        <div class="absolute -bottom-4 -right-4 text-3xl animate-pulse">🌸</div>
+    </div>
+    <p class="text-center mt-4 font-bold text-pink-500" style="font-family: 'Short Stack';">Jangan lupa tau! 🎀</p>
+</div>
+
+<script>
+    // 1. DATA UNTUK KAD (Direct links from Google Drive IDs)
+    const dataGambar = [
+        { url: "https://lh3.googleusercontent.com/d/1Sx2hkgl7xKIRjB_1i_DnDVIUtGukFLn_", x: -160, y: 220, rot: -12 },
+        { url: "https://lh3.googleusercontent.com/d/1Fdsb1N6fkqD57J1CXwM2M8pim4gW4Ufh", x: -80, y: 400, rot: 5 },
+        { url: "https://lh3.googleusercontent.com/d/1vqnKeMKKpVHKMs39WCq41dOxBxqau-n_", x: 140, y: 300, rot: 10 }
+    ];
+
+    const dataTeksSampul = [
+        { teks: "Comel! ✨", x: -130, y: 120, rot: -5 },
+        { teks: "Istimewa ❤️", x: 140, y: 180, rot: 8 },
+        { teks: "🎀", x: -50, y: 320, rot: 0, type: 'emoji' },
+        { teks: "💖", x: 70, y: 450, rot: 0, type: 'emoji' }
+    ];
+
+    const holder = document.getElementById('items-holder');
+
+    // JANA ELEMEN SAMPUL ATAS
+    dataGambar.forEach((img, index) => {
+        const div = document.createElement('div');
+        div.className = 'invitation-card';
+        div.id = `card-${index}`;
+        div.innerHTML = `<img src="${img.url}" alt="Foto ${index+1}">`;
+        holder.appendChild(div);
+    });
+
+    dataTeksSampul.forEach((item, index) => {
+        const span = document.createElement('div');
+        span.className = 'cute-element';
+        span.id = `text-${index}`;
+        span.innerText = item.teks;
+        if(item.type === 'emoji') {
+            span.style.background = 'transparent';
+            span.style.boxShadow = 'none';
+            span.style.fontSize = '2rem';
+        }
+        holder.appendChild(span);
+    });
+
+    // 2. KAWALAN BUKA SAMPUL UTAMA
+    const envelope = document.getElementById('envelope');
+    const hintText = document.getElementById('hint-text');
+
+    envelope.addEventListener('click', () => {
+        const isOpen = envelope.classList.toggle('open');
+        hintText.style.opacity = isOpen ? "0" : "1";
+
+        dataGambar.forEach((img, i) => {
+            const el = document.getElementById(`card-${i}`);
+            if(isOpen) {
+                el.style.opacity = "1";
+                el.style.transform = `translate(${img.x}px, ${img.y}px) rotate(${img.rot}deg) scale(1)`;
+                el.style.zIndex = 100 + i;
+            } else {
+                el.style.opacity = "0";
+                el.style.transform = `translate(0, 0) scale(0.1)`;
+                el.style.zIndex = 2;
+            }
+        });
+
+        dataTeksSampul.forEach((item, i) => {
+            const el = document.getElementById(`text-${i}`);
+            if(isOpen) {
+                el.style.opacity = "1";
+                el.style.transform = `translate(${item.x}px, ${item.y}px) rotate(${item.rot}deg)`;
+            } else {
+                el.style.opacity = "0";
+                el.style.transform = `translate(0, 0)`;
+            }
+        });
+    });
+
+    // 3. KAWALAN SAMPUL BAWAH
+    const miniEnvelope = document.getElementById('mini-envelope');
+    const reveal = document.getElementById('content-reveal');
+    const overlay = document.getElementById('overlay');
+    const closeReveal = document.getElementById('close-reveal');
+
+    miniEnvelope.addEventListener('click', () => {
+        miniEnvelope.classList.add('open');
+        setTimeout(() => {
+            reveal.classList.add('show');
+            overlay.classList.add('show');
+        }, 400);
+    });
+
+    const closeAll = () => {
+        reveal.classList.remove('show');
+        overlay.classList.remove('show');
+        miniEnvelope.classList.remove('open');
+    };
+
+    closeReveal.addEventListener('click', closeAll);
+    overlay.addEventListener('click', closeAll);
+
+    // 4. OBSERVER UNTUK KESAN SKROL
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+            }
+        });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.scroll-item').forEach(item => {
+        observer.observe(item);
+    });
+
+    // 5. SPARKLING BACKGROUND
+    const sparkleBox = document.getElementById('sparkle-box');
+    for (let i = 0; i < 60; i++) {
+        const s = document.createElement('div');
+        s.className = 'sparkle';
+        const size = (Math.random() * 3 + 2);
+        s.style.width = size + 'px';
+        s.style.height = size + 'px';
+        s.style.left = Math.random() * 100 + '%';
+        s.style.top = Math.random() * 100 + '%';
+        s.style.animationDelay = Math.random() * 5 + 's';
+        sparkleBox.appendChild(s);
+    }
+</script>
+
+<script>
+// script 1 (kalau ada)
+</script>
+
+<script>
+// script scroll ni
+</script>
+
+</body>
+</html>
+<!-- TAMBAH DI BAWAH SEBELUM </body> -->
+
+<div style="position:fixed; bottom:20px; left:50%; transform:translateX(-50%); z-index:999; text-align:center;">
+    <a href="page3.html" style="background:#ff5c8a; color:white; padding:12px 25px; border-radius:30px; font-weight:bold; text-decoration:none; box-shadow:0 5px 15px rgba(0,0,0,0.2);">
+        👉 Tekan Sini
+    </a>
+    <p style="font-size:12px; color:#999; margin-top:5px;">Untuk ke halaman seterusnya</p>
+</div>
+
+<!-- TAMAT TAMBAHAN -->
+
+</body>
+</html>

@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Outfit Plan - Farzana</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Fredoka+One&family=Short+Stack&family=Dancing+Script:wght@600&family=Quicksand:wght@500&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        :root {
+            --bg-color: #fff0f3;
+            --accent: #ff85a1;
+            --envelope-pink: #ffcad4;
+            --envelope-dark: #f4abb7;
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            background-color: var(--bg-color);
+            font-family: 'Quicksand', sans-serif;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* Seksyen 1: Dialog Permulaan */
+        .intro-section {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            position: relative;
+        }
+
+        .dialog-text {
+            font-size: 1.5rem;
+            color: #ff5c8a;
+            font-family: 'Dancing Script', cursive;
+            line-height: 1.6;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeIn 1.5s forwards 0.5s;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .floating-deco {
+            position: absolute;
+            font-size: 2rem;
+            pointer-events: none;
+            animation: float 4s infinite ease-in-out;
+            opacity: 0.6;
+            z-index: 1;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(10deg); }
+        }
+
+        /* Seksyen 2: Kawasan Sampul */
+        .envelope-section {
+            min-height: 180vh; /* Ditambah untuk ruang jatuh yang lebih panjang */
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 50px 20px;
+            position: relative;
+        }
+
+        .envelope-area {
+            position: relative;
+            margin-top: 50px;
+            width: 220px;
+            height: 150px;
+            z-index: 100;
+        }
+
+        .envelope-wrapper {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: var(--envelope-dark);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            cursor: pointer;
+        }
+
+        .flap {
+            position: absolute;
+            top: 0; left: 0; width: 0; height: 0;
+            border-top: 80px solid var(--envelope-pink);
+            border-left: 110px solid transparent;
+            border-right: 110px solid transparent;
+            transform-origin: top;
+            transition: transform 0.6s ease-in-out;
+            z-index: 6;
+        }
+
+        .envelope-front {
+            position: absolute;
+            bottom: 0; left: 0; width: 0; height: 0;
+            border-bottom: 75px solid var(--envelope-pink);
+            border-left: 110px solid var(--envelope-pink);
+            border-right: 110px solid var(--envelope-pink);
+            border-top: 75px solid transparent;
+            z-index: 5;
+        }
+
+        .open .flap { transform: rotateX(180deg); z-index: 1; }
+
+        .wax-seal-btn {
+            position: absolute;
+            top: 75px; left: 50%;
+            width: 55px; height: 55px;
+            background: var(--accent);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+            display: flex;
+            align-items: center; justify-content: center;
+            color: white; font-size: 0.8rem; font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            border: 2px solid white;
+            transition: opacity 0.3s;
+        }
+
+        .open .wax-seal-btn { opacity: 0; pointer-events: none; }
+
+        .press-text {
+            position: absolute;
+            top: -50px; width: 100%; text-align: center;
+            font-family: 'Short Stack', cursive;
+            color: var(--accent); font-size: 0.9rem;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+
+        /* Output Animation - Kawasan Mendarat */
+        .output-container {
+            position: absolute;
+            top: 400px; /* Ruang kosong besar antara sampul dan item pertama */
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100vw;
+            max-width: 600px;
+            display: grid;
+            grid-template-columns: 1fr 1fr; /* Dua lajur untuk kiri/kanan */
+            gap: 20px;
+            pointer-events: none;
+            padding-bottom: 100px;
+        }
+
+        .out-item {
+            opacity: 0;
+            transform: translateY(-400px) scale(0.2);
+            transition: all 1.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            pointer-events: auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+        }
+
+        /* Item yang merentasi dua lajur (Full Width) */
+        .out-item.full-width {
+            grid-column: span 2;
+        }
+
+        .out-item.show {
+            opacity: 1;
+            transform: translateY(0) scale(1) rotate(var(--rot));
+        }
+
+        .sample-photo {
+            width: 100%;
+            max-width: 240px;
+            background: white;
+            padding: 10px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            border-radius: 12px;
+            border: 6px solid white;
+        }
+
+        .sample-photo img {
+            width: 100%; border-radius: 6px;
+        }
+
+        .word-tag {
+            background: white;
+            padding: 12px 20px;
+            border-radius: 50px;
+            color: var(--accent);
+            font-family: 'Short Stack', cursive;
+            font-size: 1rem;
+            box-shadow: 0 8px 20px rgba(255, 133, 161, 0.15);
+            border: 2px dashed var(--accent);
+            text-align: center;
+        }
+
+        .emoji-tag { font-size: 3.5rem; filter: drop-shadow(0 5px 15px rgba(0,0,0,0.1)); }
+
+        /* Seksyen Penutup */
+        .closing-section {
+            padding: 120px 20px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+            background: linear-gradient(to bottom, transparent, white);
+            margin-top: 100px;
+        }
+
+        .closing-text {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.8rem;
+            color: #ff5c8a;
+            max-width: 80%;
+        }
+
+        .small-note {
+            font-family: 'Quicksand', sans-serif;
+            font-size: 0.9rem;
+            color: #b0808a;
+            max-width: 320px;
+            line-height: 1.6;
+            font-style: italic;
+            border-top: 1px solid #ffcad4;
+            padding-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <section class="intro-section">
+        <div class="floating-deco" style="top: 15%; left: 10%;">🧸</div>
+        <div class="floating-deco" style="top: 20%; right: 15%;">🎀</div>
+        <div class="dialog-box">
+            <p class="dialog-text">
+                "So… what’s the plan for outfits?<br>
+                I don’t want to be underdressed next to you."
+            </p>
+        </div>
+        <div class="mt-12 opacity-40 text-[10px] tracking-[0.3em] animate-pulse">SKROL KE BAWAH</div>
+    </section>
+
+    <section class="envelope-section">
+        <div class="envelope-area">
+            <div class="press-text" id="press-hint">TEKAN SINI!</div>
+            <div class="envelope-wrapper" id="envelope">
+                <div class="flap"></div>
+                <div class="wax-seal-btn">BUKA</div>
+                <div class="envelope-front"></div>
+            </div>
+        </div>
+        
+        <!-- Kawasan mendarat dengan Grid untuk susunan Kiri/Kanan -->
+        <div class="output-container" id="output-holder">
+            <!-- Item Pertama: Quotes (Tengah) -->
+            <div class="out-item full-width" id="item-0" style="--rot: -1deg">
+                <div class="word-tag">Hmm, maybe something like this? 👗</div>
+            </div>
+
+            <!-- Baris Kedua: Gambar 1 (Kiri) & Gambar 2 (Kanan) -->
+            <div class="out-item" id="item-1" style="--rot: -5deg">
+                <div class="sample-photo"><img src="https://lh3.googleusercontent.com/d/14o1QI7V1xYxAER-xVA5i4eokHqjTZO9B" alt="Outfit 1"></div>
+            </div>
+            <div class="out-item" id="item-2" style="--rot: 5deg">
+                <div class="sample-photo"><img src="https://lh3.googleusercontent.com/d/1YBRLnBG4M51LzUfHzB8zJg85R7Az-U2R" alt="Outfit 2"></div>
+            </div>
+
+            <!-- Item Seterusnya: Emoji & Quotes Lain -->
+            <div class="out-item full-width" id="item-3" style="--rot: 0deg">
+                <div class="emoji-tag">✨🎀✨</div>
+            </div>
+            <div class="out-item full-width" id="item-4" style="--rot: 2deg">
+                <div class="word-tag">We could match the colors! 🍦</div>
+            </div>
+            <div class="out-item full-width" id="item-5" style="--rot: -2deg">
+                <div class="word-tag">You’ll look amazing regardless. 💖</div>
+            </div>
+            <div class="out-item full-width" id="item-6" style="--rot: 3deg">
+                <div class="emoji-tag">🧸🍓</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="closing-section">
+        <div class="closing-text">
+            See you soon… try not to outshine me too much. 😄🫣
+        </div>
+        <div class="small-note">
+            "Any changes or ideas… just text me. <br>
+            I might act busy, but I’ll definitely reply."
+        </div>
+    </section>
+
+<script>
+    const envelope = document.getElementById('envelope');
+    const hint = document.getElementById('press-hint');
+    const itemCount = 7; // Bilangan elemen dalam container
+
+    envelope.addEventListener('click', () => {
+        const isOpen = envelope.classList.toggle('open');
+        hint.style.opacity = isOpen ? '0' : '1';
+        
+        for(let i = 0; i < itemCount; i++) {
+            const el = document.getElementById(`item-${i}`);
+            if(isOpen) {
+                // Jatuh satu per satu
+                setTimeout(() => {
+                    el.classList.add('show');
+                }, i * 300);
+            } else {
+                el.classList.remove('show');
+            }
+        }
+    });
+
+    // Tambah hiasan terapung latar belakang
+    document.querySelectorAll('section').forEach(s => {
+        for(let i=0; i<8; i++) {
+            const d = document.createElement('div');
+            d.className = 'floating-deco';
+            d.style.left = Math.random() * 90 + '%';
+            d.style.top = Math.random() * 90 + '%';
+            d.style.fontSize = (Math.random() * 1 + 0.8) + 'rem';
+            d.style.animationDelay = (Math.random() * 2) + 's';
+            d.innerText = ['🌸', '✨', '🎀', '🍬'][Math.floor(Math.random()*4)];
+            s.appendChild(d);
+        }
+    });
+</script>
+
+</body>
+</html>
